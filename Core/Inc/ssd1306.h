@@ -12,7 +12,7 @@ HAL_StatusTypeDef SSD1306_Init(I2C_HandleTypeDef *i2c2);
 void SSD1306_Clear(void);
 
 //draw pixel
-//void SSD1306_Draw(uint8_t x, uint8_t y);
+void SSD1306_Draw(uint8_t x, uint8_t y);
 
 //update
 HAL_StatusTypeDef SSD1306_Update(void);

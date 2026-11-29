@@ -26,6 +26,7 @@
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
 #include "stm32f4xx_hal_i2c.h"
+#include <stdint.h>
 #include <stdio.h>
 #include "ssd1306.h"
 
@@ -103,9 +104,14 @@ int main(void)
   HAL_StatusTypeDef oled_status = HAL_I2C_IsDeviceReady(&i2c2, 0x3C << 1, 3, 100);
   oled_status = SSD1306_Init(&i2c2);
   SSD1306_Clear();  //test clear function
+
+  for(uint8_t x = 10; x < 60; x++){
+    SSD1306_Draw(x, 20);
+  }
+
   oled_status = SSD1306_Update();
   if(oled_status != HAL_OK){
-    printf("OLED update test failed: %d\r\n", oled_status);
+    printf("Update Failed: %d\r\n", oled_status);
   }
 
   as5600_init(&i2c1);

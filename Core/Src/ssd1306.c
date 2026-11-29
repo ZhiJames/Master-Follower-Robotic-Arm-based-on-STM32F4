@@ -81,3 +81,14 @@ HAL_StatusTypeDef SSD1306_Update(void){
     return HAL_OK;
 }
 
+void SSD1306_Draw(uint8_t x, uint8_t y){
+    if(x >= SSD1306_WIDTH || y >= SSD1306_HEIGHT){
+        return;
+    }
+
+    size_t page = y / 8u;
+    size_t index = page * SSD1306_WIDTH + x;
+    uint8_t pixel_mask = (uint8_t)(1u << (y % 8u));
+    framebuffer[index] |= pixel_mask;
+}
+
