@@ -127,6 +127,16 @@ int main(void)
       uint32_t convert = (uint32_t)angle * 3600u / 4096u;
       // printf("Raw: %u  Angle: %lu.%lu  deg\r\n", 
       //           (unsigned)angle, (unsigned long)(convert /10u), (unsigned long)(convert % 10u));
+      char angle_show[6];
+      snprintf(angle_show, sizeof(angle_show), "%lu.%lu", (unsigned long)(convert / 10u), 
+              (unsigned long)(convert % 10u));
+      
+      SSD1306_Clear();
+      SSD1306_DrawNum(10, 13, angle_show);
+      HAL_StatusTypeDef status = SSD1306_Update();
+      if(status != HAL_OK){
+        printf("OLED Update Failed: %d\r\n", status);
+      }
     }
     HAL_Delay(100);
     

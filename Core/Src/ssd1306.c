@@ -3,6 +3,7 @@
 #include "stm32f4xx_hal_i2c.h"
 #include <stdint.h>
 #include <string.h>
+#include <sys/_types.h>
 
 //define ssd1306 address
 #define SSD1306_ADDR (0x3C << 1) //0x78
@@ -11,6 +12,23 @@
 
 static I2C_HandleTypeDef *oled_bus;
 static uint8_t framebuffer[(SSD1306_WIDTH * SSD1306_HEIGHT) / 8u];
+
+/*
+    The glyph I choose to create has a size 5(col) * 7(row)
+*/
+static const uint8_t font[][5] = {
+    {0x3E, 0x41, 0x41, 0x41, 0x3E}, //0
+    {0x00, 0x42, 0x7F, 0x40, 0x00}, //1
+    {0x62, 0x51, 0x49, 0x49, 0x46}, //2
+    {0x22, 0x41, 0x49, 0x49, 0x36}, //3
+    {0x18, 0x14, 0x12, 0x7F, 0x10}, //4
+    {0x2F, 0x49, 0x49, 0x49, 0x31}, //5
+    {0x3E, 0x49, 0x49, 0x49, 0x32}, //6
+    {0x01, 0x01, 0x71, 0x09, 0x07}, //7
+    {0x36, 0x49, 0x49, 0x49, 0x36}, //8
+    {0x26, 0x49, 0x49, 0x49, 0x3E}, //9
+    {0x00, 0x60, 0x60, 0x00, 0x00} //.
+};
 
 
 /*
@@ -90,5 +108,25 @@ void SSD1306_Draw(uint8_t x, uint8_t y){
     size_t index = page * SSD1306_WIDTH + x;
     uint8_t pixel_mask = (uint8_t)(1u << (y % 8u));
     framebuffer[index] |= pixel_mask;
+}
+
+void SSD1306_DrawNum(uint8_t x, uint8_t y, const char *angle){
+    unsigned cursor = x;
+
+    for(; *angle != '\0' && (cursor + 5u <= SSD1306_WIDTH); angle++){
+        if((*angle >= '0' && *angle <= '9') || *angle == '.'){
+            unsigned glyph = (*angle == '.') ? 10u : (unsigned)(*angle - '0');
+
+            for(unsigned col = 0; col < 5u; col++){
+                for(unsigned row = 0; row < 7u; row++){
+                    if(font[glyph][col] & (1u << row)){
+                        SSD1306_Draw(cursor + col, y + row);
+                    }
+                }
+            }
+        }
+
+        cursor += 6u; //five cols puls one col for spacing
+    }
 }
 

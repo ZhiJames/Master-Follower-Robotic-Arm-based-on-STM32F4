@@ -4,6 +4,7 @@
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
 #include "stm32f4xx_hal_i2c.h"
+#include <stdint.h>
 
 //init
 HAL_StatusTypeDef SSD1306_Init(I2C_HandleTypeDef *i2c2);
@@ -16,6 +17,9 @@ void SSD1306_Draw(uint8_t x, uint8_t y);
 
 //update
 HAL_StatusTypeDef SSD1306_Update(void);
+
+//draw a number
+void SSD1306_DrawNum(uint8_t x, uint8_t y, const char *angle);
 
 
 
