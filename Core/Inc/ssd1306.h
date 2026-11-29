@@ -15,7 +15,7 @@ void SSD1306_Clear(void);
 //void SSD1306_Draw(uint8_t x, uint8_t y);
 
 //update
-//HAL_StatusTypeDef SSD1306_Update(void);
+HAL_StatusTypeDef SSD1306_Update(void);
 
 
 

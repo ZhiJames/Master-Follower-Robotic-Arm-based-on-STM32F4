@@ -102,8 +102,11 @@ int main(void)
   I2C2_Init();
   HAL_StatusTypeDef oled_status = HAL_I2C_IsDeviceReady(&i2c2, 0x3C << 1, 3, 100);
   oled_status = SSD1306_Init(&i2c2);
-  HAL_Delay(1000);
   SSD1306_Clear();  //test clear function
+  oled_status = SSD1306_Update();
+  if(oled_status != HAL_OK){
+    printf("OLED update test failed: %d\r\n", oled_status);
+  }
 
   as5600_init(&i2c1);
 

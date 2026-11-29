@@ -1,6 +1,7 @@
 #include "ssd1306.h"
 #include "stm32f4xx_hal_def.h"
 #include "stm32f4xx_hal_i2c.h"
+#include <stdint.h>
 #include <string.h>
 
 //define ssd1306 address
@@ -31,7 +32,7 @@ HAL_StatusTypeDef SSD1306_Init(I2C_HandleTypeDef *i2c2){
                                 0xD9, 0xF1,   //Set the preCharge period
                                 0xDB, 0x20,   //Set the VCOMH level
                                 0x2E,              //Disable scrolling
-                                0xA5, 0xA6,   //Force all pixels on for bring-up
+                                0xA4, 0xA6,   //Show display RAM
                                 0xAF               //Turn the display on
     };
 
@@ -45,7 +46,38 @@ HAL_StatusTypeDef SSD1306_Init(I2C_HandleTypeDef *i2c2){
 
 }
 
+//clear
 void SSD1306_Clear(void){
     memset(framebuffer, 0, sizeof(framebuffer));
+}
+
+//update
+HAL_StatusTypeDef SSD1306_Update(void){
+    if(oled_bus == NULL){
+        return HAL_ERROR;
+    }
+
+    uint8_t window[] = {
+        0x00,
+        0x21, 0, (SSD1306_WIDTH - 1u),
+        0x22, 0, (SSD1306_HEIGHT / 8u - 1u)
+    };
+
+    HAL_StatusTypeDef status = HAL_I2C_Master_Transmit(oled_bus, SSD1306_ADDR, window, sizeof(window), 50);
+    if(status != HAL_OK){
+        return status;
+    }
+
+    uint8_t packet[SSD1306_WIDTH + 1u];
+    packet[0] = 0x40; //tells oled the following are pixel data
+    for(size_t offset = 0; offset < sizeof(framebuffer); offset += SSD1306_WIDTH){
+        memcpy(&packet[1], &framebuffer[offset], SSD1306_WIDTH);
+        status = HAL_I2C_Master_Transmit(oled_bus, SSD1306_ADDR, packet, sizeof(packet), 50);
+        if(status != HAL_OK){
+            return status;
+        }
+    }
+
+    return HAL_OK;
 }
 
