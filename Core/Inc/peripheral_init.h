@@ -12,6 +12,7 @@ extern UART_HandleTypeDef uart2;
 void I2C1_Init(void);
 void I2C2_Init(void);
 void UART2_Init(void);
+void UART1_Init(void);
 
 
 #endif

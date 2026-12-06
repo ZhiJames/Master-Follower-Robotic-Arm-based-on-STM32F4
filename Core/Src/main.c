@@ -99,6 +99,7 @@ int main(void)
   I2C1_Init();
   UART2_Init();
   printf("UART Ready\r\n");
+  UART1_Init();
 
   I2C2_Init();
   HAL_StatusTypeDef oled_status = HAL_I2C_IsDeviceReady(&i2c2, 0x3C << 1, 3, 100);

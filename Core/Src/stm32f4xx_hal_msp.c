@@ -110,19 +110,29 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef *hi2c){
 }
 
 void HAL_UART_MspInit(UART_HandleTypeDef *huart){
-  if(huart->Instance != USART2){
+  if(huart->Instance != USART1 && huart->Instance != USART2){
     return;
   }
 
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_USART2_CLK_ENABLE();
-
   GPIO_InitTypeDef pins = {0};
-  pins.Pin = GPIO_PIN_2;
-  pins.Mode = GPIO_MODE_AF_PP;
   pins.Pull = GPIO_NOPULL;
-  pins.Speed = GPIO_SPEED_FREQ_HIGH;
-  pins.Alternate = GPIO_AF7_USART2;
+
+  if(huart->Instance == USART1){
+    __HAL_RCC_USART1_CLK_ENABLE();
+    pins.Pin = GPIO_PIN_9;
+    pins.Mode = GPIO_MODE_AF_OD;
+    pins.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    pins.Alternate = GPIO_AF7_USART1;
+  }
+  else if(huart->Instance == USART2){
+    __HAL_RCC_USART2_CLK_ENABLE();
+    pins.Pin = GPIO_PIN_2;
+    pins.Mode = GPIO_MODE_AF_PP;
+    pins.Speed = GPIO_SPEED_FREQ_HIGH;
+    pins.Alternate = GPIO_AF7_USART2;
+  }
+
+  __HAL_RCC_GPIOA_CLK_ENABLE();
   HAL_GPIO_Init(GPIOA, &pins);
 }
 

@@ -8,6 +8,7 @@
 I2C_HandleTypeDef i2c1;
 I2C_HandleTypeDef i2c2;
 UART_HandleTypeDef uart2;
+UART_HandleTypeDef uart1;
 
 
 void I2C1_Init(void){
@@ -65,4 +66,19 @@ int __io_putchar(int ch){
         return EOF;
     }
     return byte;
+}
+
+void UART1_Init(void){
+    uart1.Instance = USART1;
+    uart1.Init.BaudRate = 1000000;
+    uart1.Init.WordLength = UART_WORDLENGTH_8B;
+    uart1.Init.Parity = UART_PARITY_NONE;
+    uart1.Init.StopBits = UART_STOPBITS_1;
+    uart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+    uart1.Init.Mode = UART_MODE_TX_RX;
+    uart1.Init.OverSampling = UART_OVERSAMPLING_16;
+
+    if(HAL_HalfDuplex_Init(&uart1) != HAL_OK){
+        Error_Handler();
+    }
 }
