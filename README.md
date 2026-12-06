@@ -28,6 +28,10 @@ cmake --build --preset Debug
 
 Flash `build/Debug/AS5600_OLED.elf` through the Nucleo's ST-LINK. Rotate the magnet above the AS5600 and check that the angle changes on the display.
 
-## Next milestone
+## STS3215 servo bring-up
 
-Bring up one FEETECH STS3215 serial bus servo on USART3 through a half-duplex TTL adapter. Use an external supply matched to the servo's exact voltage rating. Start by pinging the servo and reading its position, then test a small unloaded move. After that, map the AS5600 reading to a limited range of servo positions.
+The firmware configures USART1 for half-duplex communication at 1 Mbps and attempts to ping the FEETECH STS3215 servo at ID `1` on startup. The ping code in [`sts3215.c`](Core/Src/sts3215.c) builds the request, switches the UART to receive mode, and logs receive diagnostics to USART2.
+
+**Open issue:** The servo has yet to reply to the ping. The cause still needs to be identified.
+
+Once the servo replies, read its position and test a small unloaded move. Then map the AS5600 angle to a limited range of servo positions.
