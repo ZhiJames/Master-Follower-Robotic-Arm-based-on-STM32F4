@@ -29,6 +29,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "ssd1306.h"
+#include "sts3215.h"
 
 /* USER CODE END Includes */
 
@@ -99,7 +100,16 @@ int main(void)
   I2C1_Init();
   UART2_Init();
   printf("UART Ready\r\n");
+  fflush(stdout);
   UART1_Init();
+
+  //servo connection test
+
+  if(STS3215_Ping(1)) {
+    printf("success");
+    fflush(stdout);
+  }
+
 
   I2C2_Init();
   HAL_StatusTypeDef oled_status = HAL_I2C_IsDeviceReady(&i2c2, 0x3C << 1, 3, 100);

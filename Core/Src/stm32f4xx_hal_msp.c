@@ -115,7 +115,6 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart){
   }
 
   GPIO_InitTypeDef pins = {0};
-  pins.Pull = GPIO_NOPULL;
 
   if(huart->Instance == USART1){
     __HAL_RCC_USART1_CLK_ENABLE();
@@ -123,6 +122,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart){
     pins.Mode = GPIO_MODE_AF_OD;
     pins.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
     pins.Alternate = GPIO_AF7_USART1;
+    pins.Pull = GPIO_PULLUP;
   }
   else if(huart->Instance == USART2){
     __HAL_RCC_USART2_CLK_ENABLE();
@@ -130,6 +130,7 @@ void HAL_UART_MspInit(UART_HandleTypeDef *huart){
     pins.Mode = GPIO_MODE_AF_PP;
     pins.Speed = GPIO_SPEED_FREQ_HIGH;
     pins.Alternate = GPIO_AF7_USART2;
+    pins.Pull = GPIO_NOPULL;
   }
 
   __HAL_RCC_GPIOA_CLK_ENABLE();
