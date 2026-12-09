@@ -33,6 +33,6 @@ Flash `build/Debug/AS5600_OLED.elf` through the Nucleo's ST-LINK. Rotate the mag
 
 The firmware configures USART1 for half-duplex communication at 1 Mbps and attempts to ping the FEETECH STS3215 servo at ID `1` on startup. The ping code in [`sts3215.c`](Core/Src/sts3215.c) builds the request, switches the UART to receive mode, and logs receive diagnostics to USART2.
 
-**Open issue:** The servo has yet to reply to the ping. The cause still needs to be identified.
+**Verified:** The STM32 received a six-byte ping reply from servo ID `1` and printed `success` after validating the packet.
 
-Once the servo replies, read its position and test a small unloaded move. Then map the AS5600 angle to a limited range of servo positions.
+Next, read the servo's position and test a small unloaded move. Then map the AS5600 angle to a limited range of servo positions.

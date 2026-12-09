@@ -27,8 +27,7 @@ bool STS3215_Ping(uint8_t id_byte){
     HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
 
     if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
-        printf("Servo UART transmit status %d, receive mode status %d\r\n",
-               (int)tx_status, (int)rx_mode_status);
+        printf("Servo UART transmit status %d, receive mode status %d\r\n", (int)tx_status, (int)rx_mode_status);
         return false;
     }
 
@@ -43,39 +42,18 @@ bool STS3215_Ping(uint8_t id_byte){
 
     uint8_t checksum = (uint8_t)~(reply_packet[2] + reply_packet[3] + reply_packet[4]);
 
-    HAL_StatusTypeDef tx_status;
-    HAL_StatusTypeDef rx_mode_status;
-    HAL_StatusTypeDef rx_status;
+    //Debug Purpose
+    // printf("TX status: %d\r\n", tx_status);
+    // printf("RX mode status: %d\r\n", rx_mode_status);
+    // printf("RX status: %d\r\n", rx_status);
 
-    HAL_HalfDuplex_EnableTransmitter(&uart1);
+    // printf("TE: %d, RE: %d\r\n",
+    //     !!(USART1->CR1 & USART_CR1_TE),
+    //     !!(USART1->CR1 & USART_CR1_RE));
 
-    tx_status = HAL_UART_Transmit(
-        &uart1,
-        request_packet,
-        sizeof(request_packet),
-        10
-    );
-
-    rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
-
-    rx_status = HAL_UART_Receive(
-        &uart1,
-        reply_packet,
-        sizeof(reply_packet),
-        20
-    );
-
-    printf("TX status: %d\r\n", tx_status);
-    printf("RX mode status: %d\r\n", rx_mode_status);
-    printf("RX status: %d\r\n", rx_status);
-
-    printf("TE: %d, RE: %d\r\n",
-        !!(USART1->CR1 & USART_CR1_TE),
-        !!(USART1->CR1 & USART_CR1_RE));
-
-    printf("Received bytes: %u\r\n",
-        (unsigned)(sizeof(reply_packet) -
-                uart1.RxXferCount));
+    // printf("Received bytes: %u\r\n",
+    //     (unsigned)(sizeof(reply_packet) -
+    //             uart1.RxXferCount));
 
     bool valid_reply = (
             reply_packet[0] == 0xFF &&
