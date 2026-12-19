@@ -7,16 +7,27 @@
 #include <stdio.h>
 
 /*
+    Checksum Calculation Helper Function
+    Parameters: 1 - request command
+                2 - size of the request packet
+*/
+static uint8_t Calculate_Checksum(uint8_t *request_packet, size_t packet_size){
+    uint8_t checksum = 0;
+    for(size_t i = 2; i + 1 < packet_size; i++){
+        checksum += request_packet[i];
+    } 
+    return (uint8_t)~checksum;
+}
+
+/*
     Verify STM32 can communicate with STS3215 servo
 */
 bool STS3215_Ping(uint8_t id_byte){
     //request packet
     //packet format: Header Header ServoID Length PING CheckSum 
-    uint8_t request_packet[] = {0xFF, 0xFF, id_byte, 0x02, 0x01, 0x00};
-    uint8_t reply_packet[6];
+    uint8_t request_packet[6] = {0xFF, 0xFF, id_byte, 0x02, 0x01, 0x00};
 
-    //calculate checksum
-    request_packet[5] = (uint8_t)~(request_packet[2] + request_packet[3] + request_packet[4]);
+    request_packet[5] = Calculate_Checksum(request_packet, sizeof(request_packet));
 
     if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
         printf("Servo UART could not enter transmit mode\r\n");
@@ -31,29 +42,13 @@ bool STS3215_Ping(uint8_t id_byte){
         return false;
     }
 
+    uint8_t reply_packet[6] = {};
     HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
     if(rx_status != HAL_OK){
-        printf("Servo UART %s after %u of %u reply bytes (HAL status %d)\r\n",
-               rx_status == HAL_TIMEOUT ? "timed out" : "receive failed",
-               (unsigned)(sizeof(reply_packet) - uart1.RxXferCount),
-               (unsigned)sizeof(reply_packet), (int)rx_status);
         return false;
     }
 
-    uint8_t checksum = (uint8_t)~(reply_packet[2] + reply_packet[3] + reply_packet[4]);
-
-    //Debug Purpose
-    // printf("TX status: %d\r\n", tx_status);
-    // printf("RX mode status: %d\r\n", rx_mode_status);
-    // printf("RX status: %d\r\n", rx_status);
-
-    // printf("TE: %d, RE: %d\r\n",
-    //     !!(USART1->CR1 & USART_CR1_TE),
-    //     !!(USART1->CR1 & USART_CR1_RE));
-
-    // printf("Received bytes: %u\r\n",
-    //     (unsigned)(sizeof(reply_packet) -
-    //             uart1.RxXferCount));
+    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
 
     bool valid_reply = (
             reply_packet[0] == 0xFF &&
@@ -70,4 +65,155 @@ bool STS3215_Ping(uint8_t id_byte){
     return valid_reply;
 }
 
+/*
+    Read the current Servo position
+    By accessing present position low and present position high registers
+*/
+bool STS3215_ReadPosition(uint8_t id, uint16_t *position){
+    uint8_t request_packet[8] = {0xFF, 0xFF, id, 0x04, 0x02, 0x38, 0x02, 0x00};
+    request_packet[7] = Calculate_Checksum(request_packet, sizeof(request_packet));
+
+    if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
+        return false;
+    }
+
+    HAL_StatusTypeDef tx_status = HAL_UART_Transmit(&uart1, request_packet, sizeof(request_packet), 10);
+    HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
+
+    if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t reply_packet[8] = {0};
+    HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
+    if(rx_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
+    if(reply_packet[0] != 0xFF ||
+        reply_packet[1] != 0xFF ||
+        reply_packet[2] != id ||
+        reply_packet[3] != 0x04 ||
+        reply_packet[4] != 0x00 ||
+        reply_packet[7] != checksum){
+            return false;
+        }
+
+    *position = (uint16_t)reply_packet[5] | ((uint16_t)reply_packet[6] << 8);
+
+    return true;
+}
+
+bool STS3215_SetTorque(uint8_t id, bool set_enable){
+    uint8_t request_packet[8] = {0xFF, 0xFF, id, 0x04, 0x03, 0x28, (set_enable ? 0x01 : 0x00), 0x00};
+    request_packet[7] = Calculate_Checksum(request_packet, sizeof(request_packet));
+
+    if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
+        return false;
+    }
+
+    HAL_StatusTypeDef tx_status = HAL_UART_Transmit(&uart1, request_packet, sizeof(request_packet), 10);
+    HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
+
+    if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t reply_packet[6] = {0};
+    HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
+    if(rx_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
+    if(reply_packet[0] != 0xFF ||
+        reply_packet[1] != 0xFF ||
+        reply_packet[2] != id ||
+        reply_packet[3] != 0x02 ||
+        reply_packet[4] != 0x00 ||
+        reply_packet[5] != checksum){
+            return false;
+        }
+
+    return true;
+}
+
+bool STS3215_ReadTorque(uint8_t id, bool *enabled){
+    uint8_t request_packet[8] = { 0xFF, 0xFF, id, 0x04, STS3215_READ, STS3215_REG_TORQUE_EN, 0x01, 0x00};
+
+    request_packet[7] = Calculate_Checksum(request_packet, sizeof(request_packet));
+
+    if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
+        return false;
+    }
+
+    HAL_StatusTypeDef tx_status = HAL_UART_Transmit(&uart1, request_packet, sizeof(request_packet), 10);
+    HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
+
+    if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t reply_packet[7] = {0};
+    HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
+    if(rx_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
+    if(reply_packet[0] != 0xFF ||
+        reply_packet[1] != 0xFF ||
+        reply_packet[2] != id ||
+        reply_packet[3] != 0x03 ||
+        reply_packet[4] != 0x00 ||
+        reply_packet[6] != checksum){
+            return false;
+        }
+
+    *enabled = (reply_packet[5] == 0x01);
+
+    return true;
+}
+
+bool STS3215_SetPosition(uint8_t id, uint16_t position){
+    uint8_t request_packet[9] = {0xFF, 0xFF, 
+                                id, 0x05, STS3215_WRITE, 
+                                STS3215_REG_GOAL_POSITION, (uint8_t)(position & 0xFF), 
+                                (uint8_t)(position >> 8), 0x00};
+    request_packet[8] = Calculate_Checksum(request_packet, sizeof(request_packet));
+
+    if(position > 4095){
+        return false;
+    }
+
+    if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
+        return false;
+    }
+
+    HAL_StatusTypeDef tx_status = HAL_UART_Transmit(&uart1, request_packet, sizeof(request_packet), 10);
+    HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
+
+    if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t reply_packet[6] = {0};
+    HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
+    if(rx_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
+    if(reply_packet[0] != 0xFF ||
+        reply_packet[1] != 0xFF ||
+        reply_packet[2] != id ||
+        reply_packet[3] != 0x02 ||
+        reply_packet[4] != 0x00 ||
+        reply_packet[5] != checksum){
+            return false;
+        }
+
+    return true;
+}
 

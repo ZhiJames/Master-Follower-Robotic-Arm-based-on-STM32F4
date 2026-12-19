@@ -104,10 +104,29 @@ int main(void)
   UART1_Init();
 
   //servo connection test
-
   if(STS3215_Ping(1)) {
-    printf("success");
+    printf("success\r\n");
     fflush(stdout);
+  }
+
+  //servo torque test
+  if(STS3215_SetTorque(1, false)){
+    printf("Torques disabled\r\n");
+  }
+  else{
+    printf("Failed to disable Torque");
+  }
+  bool torque_enabled;
+  if(STS3215_ReadTorque(1, &torque_enabled)){
+    printf("Torque: %s\r\n", torque_enabled ? "ON" : "OFF");
+  }
+  else{
+    printf("Failed to read torque\r\n");
+  }
+
+  uint16_t position = 1000;
+  if(STS3215_SetPosition(1, position)){
+    printf("Position Set Success\r\n");
   }
 
 
@@ -133,30 +152,45 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    uint16_t servo_position;
+    char angle_show[8];
+    char servo_show[8];
 
+    SSD1306_Clear(); //Clear prev buffer
+
+    //AS5600 angle
     if(AS5600_Raw_Angle(&angle) == HAL_OK){
       uint32_t convert = (uint32_t)angle * 3600u / 4096u;
-      // printf("Raw: %u  Angle: %lu.%lu  deg\r\n", 
-      //           (unsigned)angle, (unsigned long)(convert /10u), (unsigned long)(convert % 10u));
-      char angle_show[6];
       snprintf(angle_show, sizeof(angle_show), "%lu.%lu", (unsigned long)(convert / 10u), 
               (unsigned long)(convert % 10u));
       
-      SSD1306_Clear();
       SSD1306_DrawNum(10, 13, angle_show);
-      HAL_StatusTypeDef status = SSD1306_Update();
-      if(status != HAL_OK){
-        printf("OLED Update Failed: %d\r\n", status);
-      }
     }
+
+    //servo position
+    if(STS3215_ReadPosition(1, &servo_position)){
+      uint32_t servo_convert = (uint32_t)servo_position * 3600u / 4096u;
+      snprintf(servo_show, sizeof(servo_show), "%lu.%lu", (unsigned long)(servo_convert / 10u), 
+              (unsigned long)(servo_convert % 10u));
+      
+      SSD1306_DrawNum(10, 35, servo_show);
+    }
+
+    HAL_StatusTypeDef status = SSD1306_Update();
+    if(status != HAL_OK){
+      printf("OLED Update Failed: %d\r\n", status);
+    }
+
     HAL_Delay(100);
-    
+
+
+  }    
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
-}
+
 
 /**
   * @brief System Clock Configuration
