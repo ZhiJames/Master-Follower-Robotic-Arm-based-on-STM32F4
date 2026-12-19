@@ -98,6 +98,7 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
   I2C1_Init();
+  as5600_init(&i2c1);
   UART2_Init();
   printf("UART Ready\r\n");
   fflush(stdout);
@@ -109,24 +110,21 @@ int main(void)
     fflush(stdout);
   }
 
-  //servo torque test
-  if(STS3215_SetTorque(1, false)){
-    printf("Torques disabled\r\n");
-  }
-  else{
-    printf("Failed to disable Torque");
-  }
-  bool torque_enabled;
-  if(STS3215_ReadTorque(1, &torque_enabled)){
-    printf("Torque: %s\r\n", torque_enabled ? "ON" : "OFF");
-  }
-  else{
-    printf("Failed to read torque\r\n");
-  }
+  uint16_t master_inital;
+  uint16_t servo_inital;
+  bool tracking_en = false;
 
-  uint16_t position = 1000;
-  if(STS3215_SetPosition(1, position)){
-    printf("Position Set Success\r\n");
+  if(STS3215_SetTorque(1, false) &&
+      AS5600_Raw_Angle(&master_inital) == HAL_OK &&
+      STS3215_ReadPosition(1, &servo_inital) &&
+      servo_inital <= 4095 &&
+      STS3215_SetPosition(1, servo_inital) &&
+      STS3215_SetTorque(1, true)){
+    tracking_en = true;
+    printf("Master Follower initialized\r\n");
+  }
+  else{
+    printf("Initalization Falied\r\n");
   }
 
 
@@ -144,7 +142,6 @@ int main(void)
     printf("Update Failed: %d\r\n", oled_status);
   }
 
-  as5600_init(&i2c1);
 
   /* USER CODE END 2 */
 
@@ -160,6 +157,29 @@ int main(void)
 
     //AS5600 angle
     if(AS5600_Raw_Angle(&angle) == HAL_OK){
+      if(tracking_en){
+        int32_t delta = (int32_t)angle - master_inital;
+        if(delta > 2048){
+          delta -= 4096;
+        }
+        else if(delta < -2048){
+          delta += 4096;
+        }
+        // if(delta > 114){
+        //   delta = 114;
+        // }
+        // else if(delta < -114){
+        //   delta = -114;
+        // }
+
+        int32_t target = (int32_t)servo_inital + delta;
+        if(target > 0 && target <= 4095){
+          if(!STS3215_SetPosition(1, (uint16_t)target)){
+            tracking_en = false;
+            printf("Servo command failed\r\n");
+          }
+        }
+      }
       uint32_t convert = (uint32_t)angle * 3600u / 4096u;
       snprintf(angle_show, sizeof(angle_show), "%lu.%lu", (unsigned long)(convert / 10u), 
               (unsigned long)(convert % 10u));
@@ -181,7 +201,7 @@ int main(void)
       printf("OLED Update Failed: %d\r\n", status);
     }
 
-    HAL_Delay(100);
+    HAL_Delay(20);
 
 
   }    
