@@ -111,21 +111,23 @@ int main(void)
   }
 
   uint16_t master_inital;
-  uint16_t servo_inital;
+  uint16_t servo_inital = 0;
   bool tracking_en = false;
 
   if(STS3215_SetTorque(1, false) &&
       AS5600_Raw_Angle(&master_inital) == HAL_OK &&
       STS3215_ReadPosition(1, &servo_inital) &&
       servo_inital <= 4095 &&
-      STS3215_SetPosition(1, servo_inital) &&
+      ((servo_inital == 0 ? true : STS3215_SetPosition(1, 0))) &&
       STS3215_SetTorque(1, true)){
     tracking_en = true;
+    servo_inital = 0;
     printf("Master Follower initialized\r\n");
   }
   else{
     printf("Initalization Falied\r\n");
   }
+
 
 
   I2C2_Init();
@@ -144,6 +146,8 @@ int main(void)
 
 
   /* USER CODE END 2 */
+
+
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
@@ -173,7 +177,7 @@ int main(void)
         // }
 
         int32_t target = (int32_t)servo_inital + delta;
-        if(target > 0 && target <= 4095){
+        if(target >= 0 && target <= 4095){
           if(!STS3215_SetPosition(1, (uint16_t)target)){
             tracking_en = false;
             printf("Servo command failed\r\n");
