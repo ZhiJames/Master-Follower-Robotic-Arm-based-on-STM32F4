@@ -49,6 +49,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/peripheral_init.c
     Core/Src/ssd1306.c
     Core/Src/sts3215.c
+    Core/Src/tca9548a.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c
 )

@@ -30,6 +30,7 @@
 #include <stdio.h>
 #include "ssd1306.h"
 #include "sts3215.h"
+#include "tca9548a.h"
 
 /* USER CODE END Includes */
 
@@ -99,6 +100,9 @@ int main(void)
   /* USER CODE BEGIN 2 */
   I2C1_Init();
   as5600_init(&i2c1);
+  if(TCA9548A_Init() != HAL_OK){
+    Error_Handler();
+  }
   UART2_Init();
   printf("UART Ready\r\n");
   fflush(stdout);
@@ -108,6 +112,14 @@ int main(void)
   if(STS3215_Ping(1)) {
     printf("success\r\n");
     fflush(stdout);
+  }
+
+  //test as5600 through i2c mux
+  uint16_t test_angle;
+  if(TCA9548A_SelectChn(0) == HAL_OK){
+    if(AS5600_Raw_Angle(&test_angle) == HAL_OK){
+      printf("encoder angle: %u\r\n", (unsigned)angle);
+    }
   }
 
   uint16_t master_inital;
