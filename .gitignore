@@ -1,4 +1,26 @@
-build
+#build artifacts
+/build/
+/Debug/
+/Release/
+*.o
+*.elf
+*.hex
+*.bin
+*.map
+*.d
+*.su
+
+#IDE specific settings
+.settings.
+.vscode/settings.json
+.cache/
+
+#STM32cubmx temp files
 mx.scratch
-!.settings
+
+#serial terminal captures
+hardcopy.*
+*.log
+
+#macos
 .DS_Store
