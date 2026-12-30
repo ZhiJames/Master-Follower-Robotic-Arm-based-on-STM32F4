@@ -24,6 +24,7 @@
 #include "display.h"
 #include "peripheral_init.h"
 #include "as5600.h"
+#include "robot_arm.h"
 #include "sensors.h"
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
@@ -35,6 +36,7 @@
 #include "sts3215.h"
 #include "tca9548a.h"
 #include "tracking.h"
+#include "robot_arm.h"
 
 /* USER CODE END Includes */
 
@@ -80,6 +82,12 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   uint16_t angle;
+
+  Joint_t joints[JOINT_NUM] = {
+    {.sensor_chn = 0, .servo_id = 1, .home_position = 2048},
+    {.sensor_chn = 1, .servo_id = 2, .home_position = 2048},
+    {.sensor_chn = 2, .servo_id = 3, .home_position = 2048}
+  };
 
   /* USER CODE END 1 */
 
