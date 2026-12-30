@@ -32,6 +32,7 @@
 #include "ssd1306.h"
 #include "sts3215.h"
 #include "tca9548a.h"
+#include "tracking.h"
 
 /* USER CODE END Includes */
 
@@ -197,34 +198,25 @@ int main(void)
     //AS5600 angle
     if(AS5600_Raw_Angle(&angle) == HAL_OK){
       if(tracking_en){
-        int32_t delta = (int32_t)angle - master_inital;
-        if(delta > 2048){
-          delta -= 4096;
-        }
-        else if(delta < -2048){
-          delta += 4096;
-        }
-        // if(delta > 114){
-        //   delta = 114;
-        // }
-        // else if(delta < -114){
-        //   delta = -114;
-        // }
+        uint16_t target;
 
-        int32_t target = (int32_t)servo_inital + delta;
-        if(target >= 0 && target <= 4095){
-          if(!STS3215_SetPosition(1, (uint16_t)target)){
-            tracking_en = false;
-            printf("Servo command failed\r\n");
-          }
+        if(Tracking_CalculateTarget(angle,
+                                    master_inital,
+                                    servo_inital,
+                                    &target)){
+
+            if(!STS3215_SetPosition(1, target)){
+                tracking_en = false;
+                printf("Servo command failed\r\n");
+            }
         }
       }
-      uint32_t convert = (uint32_t)angle * 3600u / 4096u;
-      snprintf(angle_show, sizeof(angle_show), "%lu.%lu", (unsigned long)(convert / 10u), 
-              (unsigned long)(convert % 10u));
+  }
+    uint32_t convert = (uint32_t)angle * 3600u / 4096u;
+    snprintf(angle_show, sizeof(angle_show), "%lu.%lu", (unsigned long)(convert / 10u), 
+            (unsigned long)(convert % 10u));
       
-      SSD1306_DrawNum(10, 13, angle_show);
-    }
+    SSD1306_DrawNum(10, 13, angle_show);
 
     //servo position
     if(STS3215_ReadPosition(1, &servo_position)){
@@ -247,9 +239,9 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-  }
-  /* USER CODE END 3 */
 
+  /* USER CODE END 3 */
+}
 
 /**
   * @brief System Clock Configuration

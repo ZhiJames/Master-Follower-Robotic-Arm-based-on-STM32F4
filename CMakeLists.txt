@@ -53,6 +53,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Components/STS3215/sts3215.c
     Components/TCA9548A/tca9548a.c
 
+    App/Src/tracking.c
+
     #HAL drivers
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c
@@ -65,6 +67,7 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     Components/SSD1306
     Components/STS3215
     Components/TCA9548A
+    App/Inc
 )
 
 # Add project symbols (macros)
