@@ -45,11 +45,15 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
-    Core/Src/as5600.c
     Core/Src/peripheral_init.c
-    Core/Src/ssd1306.c
-    Core/Src/sts3215.c
-    Core/Src/tca9548a.c
+
+    #component drivers
+    Components/AS5600/as5600.c
+    Components/SSD1306/ssd1306.c
+    Components/STS3215/sts3215.c
+    Components/TCA9548A/tca9548a.c
+
+    #HAL drivers
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_uart.c
 )
@@ -57,6 +61,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    Components/AS5600
+    Components/SSD1306
+    Components/STS3215
+    Components/TCA9548A
 )
 
 # Add project symbols (macros)
