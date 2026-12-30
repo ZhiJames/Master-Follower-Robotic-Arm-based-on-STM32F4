@@ -11,7 +11,7 @@
 *.su
 
 #IDE specific settings
-.settings.
+.settings/
 .vscode/settings.json
 .cache/
 
