@@ -54,6 +54,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Components/TCA9548A/tca9548a.c
 
     App/Src/tracking.c
+    App/Src/display.c
 
     #HAL drivers
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c

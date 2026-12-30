@@ -36,7 +36,7 @@ static const uint8_t font[][5] = {
     Start with blank
 */
 HAL_StatusTypeDef SSD1306_Init(I2C_HandleTypeDef *i2c2){
-    uint8_t ssd1306_commands[] = {0x00,             //I2C cojtr0l byte
+    uint8_t ssd1306_commands[] = {0x00,             //I2C control byte
                                 0xAE,               //Keep display off during setup
                                 0xD5, 0x80,     //Set the display clk
                                 0xA8, 0x3F,     //Multiplex ratio: 64-1

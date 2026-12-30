@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "display.h"
 #include "peripheral_init.h"
 #include "as5600.h"
 #include "stm32f4xx_hal.h"
@@ -116,16 +117,6 @@ int main(void)
     fflush(stdout);
   }
 
-  // //test as5600 through i2c mux
-  // uint16_t test_angle[3] = {0};
-  // for(uint8_t i = 0; i < 3; i++){
-  //   if(TCA9548A_SelectChn(i) == HAL_OK){
-  //       if(AS5600_Raw_Angle(&test_angle[i]) == HAL_OK){
-  //         printf("encoder numer %u angle: %u\r\n", (unsigned)i, (unsigned)test_angle[i]);
-  //     }
-  //   }
-  // }
-
   uint16_t master_inital;
   uint16_t servo_inital = 0;
   bool tracking_en = false;
@@ -190,8 +181,6 @@ int main(void)
     }
 
     uint16_t servo_position;
-    char angle_show[8];
-    char servo_show[8];
 
     SSD1306_Clear(); //Clear prev buffer
 
@@ -211,20 +200,12 @@ int main(void)
             }
         }
       }
-  }
-    uint32_t convert = (uint32_t)angle * 3600u / 4096u;
-    snprintf(angle_show, sizeof(angle_show), "%lu.%lu", (unsigned long)(convert / 10u), 
-            (unsigned long)(convert % 10u));
-      
-    SSD1306_DrawNum(10, 13, angle_show);
+    }
+    Display_DrawAngle(10, 13, angle);
 
     //servo position
     if(STS3215_ReadPosition(1, &servo_position)){
-      uint32_t servo_convert = (uint32_t)servo_position * 3600u / 4096u;
-      snprintf(servo_show, sizeof(servo_show), "%lu.%lu", (unsigned long)(servo_convert / 10u), 
-              (unsigned long)(servo_convert % 10u));
-      
-      SSD1306_DrawNum(10, 35, servo_show);
+      Display_DrawAngle(10, 35, servo_position);
     }
 
     HAL_StatusTypeDef status = SSD1306_Update();
@@ -240,7 +221,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 
-  /* USER CODE END 3 */
+    /* USER CODE END 3 */
 }
 
 /**
