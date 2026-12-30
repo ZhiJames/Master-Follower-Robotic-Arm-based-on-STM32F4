@@ -28,6 +28,7 @@
 #include "stm32f4xx_hal_i2c.h"
 #include <stdint.h>
 #include <stdio.h>
+#include <sys/reent.h>
 #include "ssd1306.h"
 #include "sts3215.h"
 #include "tca9548a.h"
@@ -114,13 +115,15 @@ int main(void)
     fflush(stdout);
   }
 
-  //test as5600 through i2c mux
-  uint16_t test_angle;
-  if(TCA9548A_SelectChn(0) == HAL_OK){
-    if(AS5600_Raw_Angle(&test_angle) == HAL_OK){
-      printf("encoder angle: %u\r\n", (unsigned)angle);
-    }
-  }
+  // //test as5600 through i2c mux
+  // uint16_t test_angle[3] = {0};
+  // for(uint8_t i = 0; i < 3; i++){
+  //   if(TCA9548A_SelectChn(i) == HAL_OK){
+  //       if(AS5600_Raw_Angle(&test_angle[i]) == HAL_OK){
+  //         printf("encoder numer %u angle: %u\r\n", (unsigned)i, (unsigned)test_angle[i]);
+  //     }
+  //   }
+  // }
 
   uint16_t master_inital;
   uint16_t servo_inital = 0;
@@ -156,6 +159,8 @@ int main(void)
     printf("Update Failed: %d\r\n", oled_status);
   }
 
+  float joint_angle[3] = {0};
+  uint8_t valid[3] = {0};
 
   /* USER CODE END 2 */
 
@@ -165,6 +170,24 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    uint16_t three_angle;
+
+    for(uint8_t i = 0; i < 3; i++){
+      valid[i] = 0;
+      if(TCA9548A_SelectChn(i) == HAL_OK){
+        if(HAL_I2C_IsDeviceReady(
+          &i2c1, 
+          TCA9584_ADDR, 
+          3, 
+          100) == HAL_OK){
+            if(AS5600_Raw_Angle(&three_angle) == HAL_OK){
+              joint_angle[i] = (float)three_angle * 360.0f / 4096.0f;
+              valid[i] = 1;
+            }
+          }
+      }
+    }
+
     uint16_t servo_position;
     char angle_show[8];
     char servo_show[8];
