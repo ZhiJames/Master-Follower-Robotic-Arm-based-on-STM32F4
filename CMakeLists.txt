@@ -55,6 +55,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 
     App/Src/tracking.c
     App/Src/display.c
+    App/Src/sensors.c
 
     #HAL drivers
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c

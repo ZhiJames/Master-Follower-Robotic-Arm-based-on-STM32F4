@@ -24,6 +24,7 @@
 #include "display.h"
 #include "peripheral_init.h"
 #include "as5600.h"
+#include "sensors.h"
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
 #include "stm32f4xx_hal_i2c.h"
@@ -151,34 +152,17 @@ int main(void)
     printf("Update Failed: %d\r\n", oled_status);
   }
 
-  float joint_angle[3] = {0};
-  uint8_t valid[3] = {0};
-
   /* USER CODE END 2 */
 
 
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  float joint_angle[JOINT_NUM] = {0};
+  uint8_t valid[JOINT_NUM] = {0};
   while (1)
   {
-    uint16_t three_angle;
-
-    for(uint8_t i = 0; i < 3; i++){
-      valid[i] = 0;
-      if(TCA9548A_SelectChn(i) == HAL_OK){
-        if(HAL_I2C_IsDeviceReady(
-          &i2c1, 
-          TCA9584_ADDR, 
-          3, 
-          100) == HAL_OK){
-            if(AS5600_Raw_Angle(&three_angle) == HAL_OK){
-              joint_angle[i] = (float)three_angle * 360.0f / 4096.0f;
-              valid[i] = 1;
-            }
-          }
-      }
-    }
+    Sensors_Read(joint_angle, valid);
 
     uint16_t servo_position;
 
