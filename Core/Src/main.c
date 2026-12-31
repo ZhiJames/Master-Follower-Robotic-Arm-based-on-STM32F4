@@ -110,13 +110,19 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-  I2C1_Init();
-  as5600_init(&i2c1);
-  if(TCA9548A_Init() != HAL_OK){
-    Error_Handler();
-  }
   UART2_Init();
   printf("UART Ready\r\n");
+  fflush(stdout);
+
+  I2C1_Init();
+  as5600_init(&i2c1);
+  HAL_StatusTypeDef mux_status = TCA9548A_Init();
+  if(mux_status != HAL_OK){
+    printf("TCA9548A init failed on I2C1 (HAL status %d)\r\n", (int)mux_status);
+    fflush(stdout);
+    Error_Handler();
+  }
+  printf("TCA9548A ready\r\n");
   fflush(stdout);
   UART1_Init();
 
@@ -125,6 +131,15 @@ int main(void)
     printf("success\r\n");
     fflush(stdout);
   }
+
+  //test change id
+  if(STS3215_SetID(1, 2)){
+    printf("servo id changed successfully\r\n");
+  }
+  else{
+    printf("ID change failed\r\n");
+  }
+  fflush(stdout);
 
   uint16_t master_inital;
   uint16_t servo_inital = 0;

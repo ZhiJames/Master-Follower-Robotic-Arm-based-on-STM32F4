@@ -11,6 +11,7 @@
 #define STS3215_WRITE                   0x03
 
 //EEPROM registers
+#define STS3215_REG_ID                  0x05
 #define STS3215_REG_MAX_TORQUE          0x10
 
 //SRAM control registers
@@ -21,6 +22,7 @@
 #define STS3215_REG_TORQUE_LIMIT        0x30
 
 //Feedback registers
+#define STS3215_REG_LOCK                0x37
 #define STS3215_REG_PRESENT_POSITION    0x38
 #define STS3215_REG_PRESENT_SPEED       0x3A
 #define STS3215_REG_PRESENT_LOAD        0x3C
@@ -40,9 +42,12 @@ bool STS3215_ReadPosition(uint8_t id, uint16_t *position);
 bool STS3215_SetTorque(uint8_t id, bool set_enable);
 
 //Read Torque
-bool STS3215_ReadTorque(uint8_t id, bool *enabled);
+bool STS3215_ReadTorque(uint8_t id, bool enabled);
 
 //Set Servo Position
 bool STS3215_SetPosition(uint8_t id, uint16_t position);
+
+//Set servo id
+bool STS3215_SetID(uint8_t current, uint8_t new_id);
 
 #endif

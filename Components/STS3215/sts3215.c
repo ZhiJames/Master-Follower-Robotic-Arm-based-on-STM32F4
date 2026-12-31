@@ -20,6 +20,53 @@ static uint8_t Calculate_Checksum(uint8_t *request_packet, size_t packet_size){
 }
 
 /*
+*   Register writing helper function
+*/
+static bool write_byte(uint8_t id, uint8_t addr, uint8_t value){
+    uint8_t request_packet[8] = {
+        0xFF,
+        0xFF,
+        id,
+        0x04,
+        STS3215_WRITE,
+        addr,
+        value,
+        0x00
+    };
+
+    request_packet[7] = Calculate_Checksum(request_packet, sizeof(request_packet));
+
+    if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
+        return false;
+    }
+
+    HAL_StatusTypeDef tx_status = HAL_UART_Transmit(&uart1, request_packet, sizeof(request_packet), 10);
+    HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
+
+    if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t reply_packet[6] = {0};
+    HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
+    if(rx_status != HAL_OK){
+        return false;
+    }
+
+    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
+    if(reply_packet[0] != 0xFF ||
+        reply_packet[1] != 0xFF ||
+        reply_packet[2] != id ||
+        reply_packet[3] != 0x02 ||
+        reply_packet[4] != 0x00 ||
+        reply_packet[5] != checksum){
+            return false;
+        }
+
+    return true;
+}
+
+/*
     Verify STM32 can communicate with STS3215 servo
 */
 bool STS3215_Ping(uint8_t id_byte){
@@ -139,41 +186,11 @@ bool STS3215_SetTorque(uint8_t id, bool set_enable){
     return true;
 }
 
-bool STS3215_ReadTorque(uint8_t id, bool *enabled){
-    uint8_t request_packet[8] = { 0xFF, 0xFF, id, 0x04, STS3215_READ, STS3215_REG_TORQUE_EN, 0x01, 0x00};
-
-    request_packet[7] = Calculate_Checksum(request_packet, sizeof(request_packet));
-
-    if(HAL_HalfDuplex_EnableTransmitter(&uart1) != HAL_OK){
-        return false;
-    }
-
-    HAL_StatusTypeDef tx_status = HAL_UART_Transmit(&uart1, request_packet, sizeof(request_packet), 10);
-    HAL_StatusTypeDef rx_mode_status = HAL_HalfDuplex_EnableReceiver(&uart1);
-
-    if(tx_status != HAL_OK || rx_mode_status != HAL_OK){
-        return false;
-    }
-
-    uint8_t reply_packet[7] = {0};
-    HAL_StatusTypeDef rx_status = HAL_UART_Receive(&uart1, reply_packet, sizeof(reply_packet), 20);
-    if(rx_status != HAL_OK){
-        return false;
-    }
-
-    uint8_t checksum = Calculate_Checksum(reply_packet, sizeof(reply_packet));
-    if(reply_packet[0] != 0xFF ||
-        reply_packet[1] != 0xFF ||
-        reply_packet[2] != id ||
-        reply_packet[3] != 0x03 ||
-        reply_packet[4] != 0x00 ||
-        reply_packet[6] != checksum){
-            return false;
-        }
-
-    *enabled = (reply_packet[5] == 0x01);
-
-    return true;
+bool STS3215_ReadTorque(uint8_t id, bool enabled){
+    return write_byte(
+        id, 
+        STS3215_REG_TORQUE_EN, 
+        enabled ? 0x01 : 0x00);
 }
 
 bool STS3215_SetPosition(uint8_t id, uint16_t position){
@@ -216,5 +233,26 @@ bool STS3215_SetPosition(uint8_t id, uint16_t position){
 
     return true;
 }
+
+bool STS3215_SetID(uint8_t current, uint8_t new_id){
+    //verify communication
+    if(!STS3215_Ping(current)){
+        return false;
+    }
+    if(!write_byte(current, STS3215_REG_LOCK, 0)){
+        write_byte(current, STS3215_REG_LOCK, 1);
+        return false;
+    }
+
+    //change id
+    write_byte(current, STS3215_REG_ID, new_id);
+
+    if(!write_byte(current, STS3215_REG_LOCK, 1)){
+        return false;
+    }
+
+    return true;
+}
+
 
 
