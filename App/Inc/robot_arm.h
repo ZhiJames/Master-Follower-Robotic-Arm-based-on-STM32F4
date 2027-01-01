@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include "stm32f4xx_hal.h"
+
 
 typedef struct{
     //hardware config
@@ -31,6 +33,8 @@ typedef struct{
 }Joint_t;
 
 bool RobotArm_Init(Joint_t *joints);
+bool RobotArm_ReadSensors(Joint_t *joints);
+bool RobotArm_ReadPosition(Joint_t *joints);
 void RoboArm_Track(Joint_t *joints);
 
 #endif
