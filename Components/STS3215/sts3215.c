@@ -239,6 +239,10 @@ bool STS3215_SetID(uint8_t current, uint8_t new_id){
     if(!STS3215_Ping(current)){
         return false;
     }
+    if(current == new_id){
+        return true;
+    }
+
     if(!write_byte(current, STS3215_REG_LOCK, 0)){
         write_byte(current, STS3215_REG_LOCK, 1);
         return false;
@@ -246,6 +250,11 @@ bool STS3215_SetID(uint8_t current, uint8_t new_id){
 
     //change id
     write_byte(current, STS3215_REG_ID, new_id);
+    if(!STS3215_Ping(new_id)){
+        write_byte(current, STS3215_REG_LOCK, 1);
+        write_byte(new_id, STS3215_REG_LOCK, 1);
+        return false;
+    }
 
     if(!write_byte(current, STS3215_REG_LOCK, 1)){
         return false;

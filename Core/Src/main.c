@@ -82,7 +82,6 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   uint16_t angle;
-
   Joint_t joints[JOINT_NUM] = {
     {.sensor_chn = 0, .servo_id = 1, .home_position = 2048},
     {.sensor_chn = 1, .servo_id = 2, .home_position = 2048},
@@ -126,20 +125,29 @@ int main(void)
   fflush(stdout);
   UART1_Init();
 
-  //servo connection test
-  if(STS3215_Ping(1)) {
-    printf("success\r\n");
+  //servo connection check
+  if(STS3215_Ping(3)){
+    printf("id 3 success\r\n");
+    fflush(stdout);
+  }
+  else{
+    printf("failed\r\n");
     fflush(stdout);
   }
 
-  //test change id
-  if(STS3215_SetID(1, 2)){
-    printf("servo id changed successfully\r\n");
-  }
-  else{
-    printf("ID change failed\r\n");
-  }
-  fflush(stdout);
+
+  // if(RobotArm_Init(joints)){
+  //   printf("Robot arm initializded");
+  // }
+
+  //change id
+  // if(STS3215_SetID(2, 3)){
+  //   printf("changed\r\n");
+  //   fflush(stdout);
+  // }
+  // else{
+  //   printf("change failed\r\n");
+  // }
 
   uint16_t master_inital;
   uint16_t servo_inital = 0;
