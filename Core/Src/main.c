@@ -126,28 +126,9 @@ int main(void)
   UART1_Init();
 
   //servo connection check
-  if(STS3215_Ping(3)){
-    printf("id 3 success\r\n");
-    fflush(stdout);
+  if(RobotArm_Init(joints)){
+    printf("Robot arm initializded");
   }
-  else{
-    printf("failed\r\n");
-    fflush(stdout);
-  }
-
-
-  // if(RobotArm_Init(joints)){
-  //   printf("Robot arm initializded");
-  // }
-
-  //change id
-  // if(STS3215_SetID(2, 3)){
-  //   printf("changed\r\n");
-  //   fflush(stdout);
-  // }
-  // else{
-  //   printf("change failed\r\n");
-  // }
 
   uint16_t master_inital;
   uint16_t servo_inital = 0;
