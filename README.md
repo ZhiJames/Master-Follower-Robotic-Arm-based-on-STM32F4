@@ -61,7 +61,7 @@ The robot arm uses a finite state machine (FSM) to manage operating modes and fa
 | TRAJECTORY | Executes software-generated trajectories |
 | FAULT | Handles detected hardware and motion errors |
 
-[View FSM Diagram](docs/Robot_Arm_FSM.pdf)
+![Robot Arm FSM](docs/Robot_Arm_FSM.svg)
 
 ## Firmware guide
 
