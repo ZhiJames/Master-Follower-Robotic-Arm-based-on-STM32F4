@@ -5,6 +5,8 @@
 #include <stdbool.h>
 #include "sensors.h"
 #include "stm32f4xx_hal.h"
+#include "tracking.h"
+#include "trajectory.h"
 
 //Robot Arm FSM States
 typedef enum{
@@ -35,6 +37,9 @@ typedef struct{
     //tracking
     uint16_t target;
 
+    //software generated trajectory
+    Trajectory_t trajectory;
+
     //status
     uint8_t sensor_valid;
     uint8_t tracking_en;
@@ -57,5 +62,9 @@ void RoboArm_Track(Joint_t *joints);
 
 //Robot Arm FSM
 void RobotArm_Update(RobotArm_t *arm);
+
+//robot arm trajectory follow
+bool RobotArm_StartTrajectory(RobotArm_t *arm);
+bool RobotArm_UpdateTrajectory(RobotArm_t *arm);
 
 #endif

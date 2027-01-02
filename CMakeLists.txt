@@ -57,6 +57,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     App/Src/display.c
     App/Src/sensors.c
     App/Src/robot_arm.c
+    App/Src/trajectory.c
 
     #HAL drivers
     Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_i2c.c
