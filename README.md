@@ -50,6 +50,19 @@ cmake --build --preset Debug
 - **A reading disappears.** The display leaves that row blank when a read fails. A failed master read skips the current command. Tracking resumes on the next successful read.
 - **`Servo command failed` appears.** The loop stops sending new targets until reset. Torque may remain enabled. Check power and UART wiring before restarting.
 
+## Robot Arm State Machine
+
+The robot arm uses a finite state machine (FSM) to manage operating modes and fault handling.
+
+| State | Description|
+|-------|------------|
+| IDLE  | Monitors servo feedback and awaits commands |
+| TRACKING | Follows master joint movements |
+| TRAJECTORY | Executes software-generated trajectories |
+| FAULT | Handles detected hardware and motion errors |
+
+[View FSM Diagram](docs/Robot_Arm_FSM.pdf)
+
 ## Firmware guide
 
 | File | Responsibility |
