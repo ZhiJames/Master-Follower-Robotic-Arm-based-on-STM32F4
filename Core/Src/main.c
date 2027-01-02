@@ -24,7 +24,6 @@
 #include "display.h"
 #include "peripheral_init.h"
 #include "as5600.h"
-#include "robot_arm.h"
 #include "sensors.h"
 #include "stm32f4xx_hal.h"
 #include "stm32f4xx_hal_def.h"
@@ -81,7 +80,6 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-  uint16_t angle;
   RobotArm_t arm = {
     .joints = {
       {.sensor_chn = 0, .servo_id = 1, .home_position = 2048},
