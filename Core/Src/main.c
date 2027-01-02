@@ -183,43 +183,22 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  float joint_angle[JOINT_NUM] = {0};
-  uint8_t valid[JOINT_NUM] = {0};
+  uint32_t last_print = 0;
   while (1)
   {
-    Sensors_Read(joint_angle, valid);
+    RobotArm_Update(&arm);
 
-    uint16_t servo_position;
+    if(HAL_GetTick() - last_print >= 500){
+      last_print = HAL_GetTick();
+      printf("State: %d\r\n", arm.state);
 
-    SSD1306_Clear(); //Clear prev buffer
-
-    //AS5600 angle
-    if(AS5600_Raw_Angle(&angle) == HAL_OK){
-      if(tracking_en){
-        uint16_t target;
-
-        if(Tracking_CalculateTarget(angle,
-                                    master_inital,
-                                    servo_inital,
-                                    &target)){
-
-            if(!STS3215_SetPosition(1, target)){
-                tracking_en = false;
-                printf("Servo command failed\r\n");
-            }
-        }
+      for(uint8_t i = 0; i < JOINT_NUM; i++){
+        printf("Servo %u | Position: %u | Valid: %u\r\n",
+            (unsigned)arm.joints[i].servo_id,
+            (unsigned)arm.joints[i].servo_current,
+            (unsigned)arm.joints[i].servo_valid);
       }
-    }
-    Display_DrawAngle(10, 13, angle);
-
-    //servo position
-    if(STS3215_ReadPosition(1, &servo_position)){
-      Display_DrawAngle(10, 35, servo_position);
-    }
-
-    HAL_StatusTypeDef status = SSD1306_Update();
-    if(status != HAL_OK){
-      printf("OLED Update Failed: %d\r\n", status);
+      fflush(stdout);
     }
 
     HAL_Delay(20);

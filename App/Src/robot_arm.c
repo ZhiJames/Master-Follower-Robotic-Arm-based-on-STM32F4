@@ -12,6 +12,7 @@ bool RobotArm_ReadSensors(Joint_t *joints){
     bool result = true;
 
     for(uint8_t i = 0; i < JOINT_NUM; i++){
+        joints[i].sensor_valid = false;
         if(TCA9548A_SelectChn(joints[i].sensor_chn) != HAL_OK){
             result = false;
             continue;
@@ -50,14 +51,12 @@ bool RobotArm_Init(Joint_t *joints){
     bool ready = true;
 
     for(uint8_t i = 0; i < JOINT_NUM; i++){
+        joints[i].tracking_en = false;
         if(!STS3215_Ping(joints[i].servo_id)){
             printf("Servo %u not responding\r\n", (unsigned)joints[i].servo_id);
             ready = false;
         }
 
-        if(!RobotArm_ReadSensors(joints)){
-            ready = false;
-        }
         if(!RobotArm_ReadPosition(joints)){
             ready = false;
         }
