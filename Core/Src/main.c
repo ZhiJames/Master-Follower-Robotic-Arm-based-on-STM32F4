@@ -82,10 +82,18 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
   uint16_t angle;
-  Joint_t joints[JOINT_NUM] = {
-    {.sensor_chn = 0, .servo_id = 1, .home_position = 2048},
-    {.sensor_chn = 1, .servo_id = 2, .home_position = 2048},
-    {.sensor_chn = 2, .servo_id = 3, .home_position = 2048}
+  RobotArm_t arm = {
+    .joints = {
+      {.sensor_chn = 0, .servo_id = 1, .home_position = 2048},
+      {.sensor_chn = 1, .servo_id = 2, .home_position = 2048},
+      {.sensor_chn = 2, .servo_id = 3, .home_position = 2048}
+    },
+
+    .state = ARM_IDLE,
+
+    .logging_enabled = false,
+
+    .calibrated = false
   };
 
   /* USER CODE END 1 */
@@ -126,8 +134,13 @@ int main(void)
   UART1_Init();
 
   //servo connection check
-  if(RobotArm_Init(joints)){
+  if(RobotArm_Init(arm.joints)){
     printf("Robot arm initializded");
+    arm.state = ARM_IDLE;
+  }
+  else{
+    printf("Robot arm init failed\r\n");
+    arm.state = ARM_FAULT;
   }
 
   uint16_t master_inital;
