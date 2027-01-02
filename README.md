@@ -17,7 +17,7 @@ The diagram shows the intended transitions. The table describes what the firmwar
 | --- | --- | --- |
 | 0 | `ARM_IDLE` | Reads all three servo positions each cycle. Any failed read enters `ARM_FAULT`. |
 | 1 | `ARM_TRACKING` | Reserved for master–follower control. The handler is empty. |
-| 2 | `ARM_TRAJECTORY` | Reserved for generated motion. The handler is empty. |
+| 2 | `ARM_TRAJECTORY` | Updates all three joint targets and enters `ARM_FAULT` if a target fails validation. |
 | 3 | `ARM_FAULT` | Stops polling positions. Recovery requires a restart. |
 
 After the multiplexer initializes, `RobotArm_Init()` pings the configured servo IDs and reads their positions. Successful checks select idle. A failed ping or position read selects fault.
@@ -47,7 +47,11 @@ position(t) = center + amplitude × sin(2π × frequency × t + phase)
 
 Center and amplitude are in encoder counts, frequency in Hz, and phase in radians. `Trajectory_Start()` records the start time in milliseconds. `Trajectory_Sine()` converts elapsed time to seconds for the equation.
 
-`Trajectory_Valid()` checks that the parameters are finite, frequency is positive, and the entire sine wave fits within the supplied position limits. For example, a center of 2048 and amplitude of 200 produce targets from 1848 to 2248. The arm-level start and update functions are declared but still need implementation.
+`Trajectory_Valid()` checks that the parameters are finite, frequency is positive, and the entire sine wave fits within the supplied position limits. For example, a center of 2048 and amplitude of 200 produce targets from 1848 to 2248.
+
+![Three sinusoidal joint targets in encoder counts over 10 seconds](docs/trajectory.svg)
+
+The plot shows software-generated targets recorded over UART. Measuring how closely the servos follow these targets requires a separate position feedback recording.
 
 ## Hardware and wiring
 

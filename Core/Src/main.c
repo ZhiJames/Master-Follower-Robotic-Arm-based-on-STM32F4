@@ -82,9 +82,24 @@ int main(void)
   /* USER CODE BEGIN 1 */
   RobotArm_t arm = {
     .joints = {
-      {.sensor_chn = 0, .servo_id = 1, .home_position = 2048},
-      {.sensor_chn = 1, .servo_id = 2, .home_position = 2048},
-      {.sensor_chn = 2, .servo_id = 3, .home_position = 2048}
+      {.sensor_chn = 0, 
+           .servo_id = 1, 
+           .home_position = 2048,
+           .min_position = 1500,
+           .max_position = 2600
+          },
+      {.sensor_chn = 1, 
+           .servo_id = 2, 
+           .home_position = 2048,
+           .min_position = 1500,
+           .max_position = 2600
+          },
+      {.sensor_chn = 2, 
+           .servo_id = 3, 
+           .home_position = 2048,
+           .min_position = 1500,
+           .max_position = 2600
+          }
     },
 
     .state = ARM_IDLE,
@@ -141,26 +156,6 @@ int main(void)
     arm.state = ARM_FAULT;
   }
 
-  uint16_t master_inital;
-  uint16_t servo_inital = 0;
-  bool tracking_en = false;
-
-  if(STS3215_SetTorque(1, false) &&
-      AS5600_Raw_Angle(&master_inital) == HAL_OK &&
-      STS3215_ReadPosition(1, &servo_inital) &&
-      servo_inital <= 4095 &&
-      ((servo_inital == 0 ? true : STS3215_SetPosition(1, 0))) &&
-      STS3215_SetTorque(1, true)){
-    tracking_en = true;
-    servo_inital = 0;
-    printf("Master Follower initialized\r\n");
-  }
-  else{
-    printf("Initalization Falied\r\n");
-  }
-
-
-
   I2C2_Init();
   HAL_StatusTypeDef oled_status = HAL_I2C_IsDeviceReady(&i2c2, 0x3C << 1, 3, 100);
   oled_status = SSD1306_Init(&i2c2);
@@ -175,6 +170,29 @@ int main(void)
     printf("Update Failed: %d\r\n", oled_status);
   }
 
+  // Configure joint trajectories
+  Trajectory_Init(&arm.joints[0].trajectory,
+                  300.0f, 0.25f, 0.0f,
+                  arm.joints[0].home_position);
+
+  Trajectory_Init(&arm.joints[1].trajectory,
+                  200.0f, 0.50f, 0.0f,
+                  arm.joints[1].home_position);
+
+  Trajectory_Init(&arm.joints[2].trajectory,
+                  100.0f, 0.75f, 0.0f,
+                  arm.joints[2].home_position);
+
+  // Start software trajectory test
+  if(RobotArm_StartTrajectory(&arm)){
+      printf("Trajectory started\r\n");
+  }
+  else{
+      printf("Trajectory start failed\r\n");
+  }
+
+  fflush(stdout);
+
   /* USER CODE END 2 */
 
 
@@ -185,17 +203,16 @@ int main(void)
   while (1)
   {
     RobotArm_Update(&arm);
+    uint32_t time_now = HAL_GetTick();
+    if(time_now - last_print >= 50){
+      last_print = time_now;
 
-    if(HAL_GetTick() - last_print >= 500){
-      last_print = HAL_GetTick();
-      printf("State: %d\r\n", arm.state);
-
-      for(uint8_t i = 0; i < JOINT_NUM; i++){
-        printf("Servo %u | Position: %u | Valid: %u\r\n",
-            (unsigned)arm.joints[i].servo_id,
-            (unsigned)arm.joints[i].servo_current,
-            (unsigned)arm.joints[i].servo_valid);
-      }
+      printf("%lu, %u, %u, %u\r\n",
+              (unsigned long)(time_now),
+              (unsigned)arm.joints[0].target,
+              (unsigned)arm.joints[1].target,
+              (unsigned)arm.joints[2].target);
+      
       fflush(stdout);
     }
 
